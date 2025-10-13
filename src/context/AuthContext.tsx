@@ -9,7 +9,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { useRouter } from 'next/navigation'
 import type { Session } from '@supabase/supabase-js'
 import { supabase, getUserProfile, handleSupabaseError } from '@/lib/supabase'
-import type { AuthContextType, AuthUser, UserProfile } from '@/types'
+import type { AuthContextType, AuthUser } from '@/types'
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
@@ -26,7 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Initialize auth state on mount
   useEffect(() => {
     initializeAuth()
-  }, [])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Set up auth state change listener
   useEffect(() => {
@@ -100,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       subscription.unsubscribe()
     }
-  }, [router])
+  }, [router]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /**
    * Initialize authentication state

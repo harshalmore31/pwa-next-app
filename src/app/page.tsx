@@ -60,7 +60,7 @@ function DashboardContent() {
               <li>Go to Supabase Dashboard → SQL Editor</li>
               <li>Open <code className="bg-gray-200 px-1">database/schema_v3_fixed.sql</code></li>
               <li>Copy and paste the entire file</li>
-              <li>Click "Run"</li>
+              <li>Click &quot;Run&quot;</li>
               <li>Refresh this page</li>
             </ol>
           </div>

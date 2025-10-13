@@ -3,7 +3,7 @@
 // Version 2.0 - With Supabase Auth
 // ============================================
 
-import type { User as SupabaseUser, Session } from '@supabase/supabase-js'
+import type { Session } from '@supabase/supabase-js'
 
 /**
  * User role types

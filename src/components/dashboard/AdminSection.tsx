@@ -5,7 +5,7 @@
 // ============================================
 // Admin dashboard with auth, employee management, and full CRUD capabilities
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { supabase, handleSupabaseError, formatCurrency } from '@/lib/supabase'
 import { StatsCard } from '@/components/shared/StatsCard'
@@ -236,7 +236,7 @@ export function AdminSection() {
     }
   }
 
-  const handleEditRecord = async (recordId: number) => {
+  const handleEditRecord = async (_recordId: number) => {
     // For now, just show an alert - can be expanded to a modal/form later
     setAlert({
       message: 'Edit functionality will open a modal - coming soon!',
