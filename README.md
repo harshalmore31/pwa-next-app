@@ -1,286 +1,260 @@
-# 🚀 PWA Next.js Template
+# WiFi Service Dashboard
 
-A modern, production-ready Progressive Web App (PWA) template built with **Next.js 15**, **TypeScript**, and **Tailwind CSS**. This template provides a solid foundation for building fast, reliable, and engaging web applications that work offline and can be installed on any device.
+A Progressive Web App (PWA) for managing WiFi service employee records, built with Next.js 15, React 19, and Supabase.
 
-## ✨ Features
+## Features
 
-### 🔥 Core PWA Capabilities
-- **🌐 Offline Support** - Works without internet connection using service worker caching
-- **📱 App Installation** - Can be installed on mobile devices and desktops
-- **🔔 Push Notifications** - Complete push notification system with subscription management
-- **⚡ Fast Loading** - Optimized caching strategies for instant loading
-- **🔄 Background Sync** - Smart cache updates and data synchronization
+### For Employees
+- Add new service records (customer info, service type, date, notes, status)
+- View personal service history
+- Mobile-first responsive design
+- Works offline with PWA capabilities
 
-### 🎨 Modern Design & UX
-- **📱 Mobile-First** - Responsive design with touch-optimized interactions
-- **🎯 44px+ Touch Targets** - Accessible button sizes following PWA standards
-- **🌈 Beautiful UI** - Clean, modern interface with Tailwind CSS
-- **♿ Accessibility** - ARIA labels, semantic HTML, and keyboard navigation
-- **🎭 Smooth Animations** - Polished interactions and transitions
+### For Admins
+- View all service records across all employees
+- Real-time statistics dashboard (total records, completed, pending, active employees)
+- Filter by employee, service type, and status
+- Comprehensive data view with timestamps
 
-### 🛠️ Developer Experience
-- **⚡ Next.js 15** - Latest features with App Router and Server Components
-- **🔷 TypeScript** - Full type safety and IntelliSense support
-- **🎨 Tailwind CSS** - Utility-first CSS framework for rapid development
-- **📏 ESLint** - Strict code quality and formatting rules
-- **🔧 Production Ready** - Optimized build configuration and security headers
+## Tech Stack
 
-### 🔒 Security & Performance
-- **🛡️ Security Headers** - CSP, frame options, and content type protection
-- **🚀 Performance Optimized** - Image optimization, code splitting, and caching
-- **🔐 Type Safety** - Comprehensive TypeScript implementation
-- **📊 PWA Compliance** - Meets all Progressive Web App standards
+- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS v4
+- **Backend**: Supabase (PostgreSQL + REST API)
+- **PWA**: Service Worker, Web Manifest, Offline Support
+- **Styling**: Custom purple gradient theme (#667eea to #764ba2)
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
-- Node.js 18+ 
-- npm, yarn, pnpm, or bun
+
+- Node.js 18+ installed
+- A Supabase account (free tier works)
+- npm or yarn package manager
 
 ### Installation
 
-1. **Clone or use this template**
+1. **Clone the repository**
    ```bash
-   git clone https://github.com/your-username/pwa-next-app.git
-   cd pwa-next-app
+   cd Skynet
    ```
 
 2. **Install dependencies**
    ```bash
    npm install
-   # or
-   yarn install
-   # or
-   pnpm install
    ```
 
-3. **Start development server**
+3. **Set up Supabase**
+
+   a. Create a Supabase account at [https://supabase.com](https://supabase.com)
+
+   b. Create a new project
+
+   c. Go to SQL Editor and run the schema from `database/schema.sql`
+
+   d. Go to Project Settings > API and copy:
+      - Project URL
+      - anon (public) key
+
+4. **Configure environment variables**
+   ```bash
+   cp .env.local.example .env.local
+   ```
+
+   Edit `.env.local` and add your Supabase credentials:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+   ```
+
+5. **Run the development server**
    ```bash
    npm run dev
-   # or
-   yarn dev
-   # or
-   pnpm dev
    ```
 
-4. **Open your browser**
+6. **Open your browser**
+
    Navigate to [http://localhost:3000](http://localhost:3000)
 
-## 📱 Testing PWA Features
-
-### 🔧 Development Testing
-1. **Install the App**: Look for the install button in your browser's address bar
-2. **Test Offline**: Open DevTools → Network → Check "Offline" and refresh
-3. **Enable Notifications**: Click "Enable Notifications" and allow permissions
-4. **Test on Mobile**: Use Chrome DevTools device emulation or test on actual device
-
-### 🌐 Production Testing
-```bash
-npm run build
-npm start
-```
-
-Visit `http://localhost:3000` and test:
-- App installation prompt
-- Offline functionality
-- Push notifications
-- Service worker registration
-
-## 🏗️ Project Structure
+## Project Structure
 
 ```
-pwa-next-app/
-├── public/
-│   ├── sw.js                 # Service Worker
-│   ├── manifest.json         # PWA Manifest
-│   ├── icon-192x192.png      # App Icons
-│   └── icon-512x512.png
+Skynet/
+├── database/
+│   └── schema.sql              # PostgreSQL database schema
 ├── src/
 │   ├── app/
-│   │   ├── layout.tsx        # Root Layout
-│   │   ├── page.tsx          # Home Page
-│   │   ├── manifest.ts       # Dynamic Manifest
-│   │   └── offline/
-│   │       └── page.tsx      # Offline Page
-│   └── components/
-│       ├── PWAManager.tsx           # Install Prompt Manager
-│       ├── PWAStatus.tsx            # PWA Status Display
-│       └── PushNotificationManager.tsx  # Notification System
-├── next.config.ts            # Next.js Configuration
-└── tailwind.config.ts        # Tailwind Configuration
+│   │   ├── layout.tsx          # Root layout with metadata
+│   │   ├── page.tsx            # Main dashboard page
+│   │   └── globals.css         # Global styles with purple theme
+│   ├── components/
+│   │   ├── dashboard/
+│   │   │   ├── LoginSection.tsx      # Login screen with role selection
+│   │   │   ├── EmployeeSection.tsx   # Employee dashboard
+│   │   │   └── AdminSection.tsx      # Admin dashboard
+│   │   ├── shared/
+│   │   │   ├── StatusBadge.tsx       # Status indicator component
+│   │   │   ├── StatsCard.tsx         # Statistics card component
+│   │   │   └── RecordsTable.tsx      # Reusable table component
+│   │   └── PWAManager.tsx      # PWA installation manager
+│   ├── context/
+│   │   └── UserContext.tsx     # User authentication state
+│   ├── lib/
+│   │   └── supabase.ts         # Supabase client configuration
+│   └── types/
+│       ├── index.ts            # TypeScript type definitions
+│       └── database.ts         # Database type definitions
+├── public/
+│   ├── manifest.json           # PWA manifest
+│   ├── sw.js                   # Service worker
+│   └── icons/                  # App icons
+├── .env.local.example          # Example environment variables
+├── plan.md                     # Detailed project blueprint
+└── README.md                   # This file
 ```
 
-## 🔧 Configuration
+## Usage
 
-### 🎯 PWA Manifest (`src/app/manifest.ts`)
-Customize your app's identity:
-```typescript
-export default function manifest(): MetadataRoute.Manifest {
-  return {
-    name: 'Your PWA App Name',
-    short_name: 'PWA App',
-    description: 'Your app description',
-    start_url: '/',
-    display: 'standalone',
-    theme_color: '#000000',
-    // ... more configuration
-  }
-}
+### Employee Workflow
+
+1. Enter your name on the login screen
+2. Select "Employee" role
+3. Click "Add Record" tab
+4. Fill in the service details:
+   - Customer name and phone
+   - Service type (Installation/Repair/Maintenance)
+   - Service date
+   - Status (Completed/Pending)
+   - Notes (optional)
+5. Click "Save Record"
+6. View your records in "My Records" tab
+
+### Admin Workflow
+
+1. Enter your name on the login screen
+2. Select "Admin" role
+3. View statistics dashboard (total records, completed, pending, active employees)
+4. Use filters to narrow down records:
+   - Filter by employee
+   - Filter by service type
+   - Filter by status
+5. View comprehensive records table with all details
+
+## Database Schema
+
+The application uses a single `service_records` table with the following structure:
+
+```sql
+CREATE TABLE service_records (
+    id              BIGSERIAL PRIMARY KEY,
+    employee_name   TEXT NOT NULL,
+    customer_name   TEXT NOT NULL,
+    customer_phone  TEXT NOT NULL,
+    service_type    TEXT NOT NULL CHECK (IN 'Installation', 'Repair', 'Maintenance'),
+    date            DATE NOT NULL,
+    notes           TEXT,
+    status          TEXT NOT NULL DEFAULT 'Pending' CHECK (IN 'Completed', 'Pending'),
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
 ```
 
-### ⚙️ Service Worker (`public/sw.js`)
-The service worker provides:
-- **Cache-First Strategy** for static assets
-- **Network-First Strategy** for dynamic content
-- **Stale-While-Revalidate** for images
-- **Offline fallbacks** for all content types
+Indexes are created for optimal query performance on `employee_name`, `date`, `status`, and `created_at`.
 
-### 🔔 Push Notifications
-To enable push notifications in production:
-1. Get VAPID keys from your push service provider
-2. Add environment variables:
-   ```env
-   NEXT_PUBLIC_VAPID_PUBLIC_KEY=your_public_key
-   VAPID_PRIVATE_KEY=your_private_key
+## Deployment
+
+### Deploy to Vercel (Recommended)
+
+1. Push your code to GitHub
+2. Connect your repository to Vercel
+3. Add environment variables in Vercel dashboard:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+4. Deploy!
+
+### Deploy to Netlify
+
+1. Build the application:
+   ```bash
+   npm run build
    ```
+2. Deploy the `out` directory to Netlify
+3. Configure environment variables in Netlify dashboard
 
-## 📊 PWA Status Component
+## PWA Features
 
-The template includes a real-time PWA status component that shows:
-- **🌐 Connection Status** - Online/Offline indicator
-- **📱 Installation Status** - Browser/Installed state
-- **🎯 Display Mode** - Standalone/Browser mode
-- **⚙️ Service Worker** - Active/Inactive status
+- **Offline Support**: Works without internet connection using cached data
+- **Installable**: Can be installed as a standalone app on mobile and desktop
+- **Responsive**: Mobile-first design with responsive breakpoints
+- **Fast**: Optimized with Next.js 15 and server components
 
-## 🎨 Customization
+## Security Considerations
 
-### 🎨 Styling
-- Modify `src/app/globals.css` for global styles
-- Update `tailwind.config.ts` for theme customization
-- Edit component styles using Tailwind utility classes
+**Current Implementation (v1.0):**
+- Basic name-based authentication (honor system)
+- Public Supabase anon key with permissive RLS policies
+- Suitable for internal team use
 
-### 🖼️ Icons and Images
-Replace the following files with your app's branding:
-- `public/icon-192x192.png`
-- `public/icon-512x512.png`
-- `public/icon-192x192.svg`
-- `public/icon-512x512.svg`
+**For Production:**
+Consider implementing:
+- Proper user authentication (email/password or OAuth)
+- Stricter Row Level Security policies
+- User role management in database
+- API rate limiting
+- Input validation and sanitization
 
-### 🌈 Theming
-Update theme colors in:
-- `src/app/manifest.ts` - App theme color
-- `src/app/layout.tsx` - Meta theme color
-- Tailwind configuration for consistent styling
+## Browser Support
 
-## 🚀 Deployment
+- Chrome/Edge 90+
+- Firefox 88+
+- Safari 14+
+- Mobile browsers (iOS Safari, Chrome Mobile)
 
-### Vercel (Recommended)
-```bash
-npm run build
-# Deploy to Vercel
-```
+## Development
 
-### Other Platforms
-```bash
-npm run build
-npm start
-```
-
-The app will be available at `http://localhost:3000`
-
-### 🔍 PWA Testing
-After deployment, test your PWA using:
-- [PWA Builder](https://www.pwabuilder.com/)
-- [Lighthouse PWA Audit](https://developers.google.com/web/tools/lighthouse)
-- Chrome DevTools → Lighthouse → PWA
-
-## 📱 PWA Installation
-
-### Mobile (Android/iOS)
-1. Open the app in Chrome/Safari
-2. Look for "Add to Home Screen" prompt
-3. Follow installation instructions
-
-### Desktop (Chrome/Edge)
-1. Look for install icon in address bar
-2. Click to install as desktop app
-3. App appears in start menu/applications
-
-## 🔔 Push Notifications Setup
-
-### Development
-```typescript
-// Basic test notification (no server required)
-if ('serviceWorker' in navigator) {
-  const registration = await navigator.serviceWorker.ready
-  registration.showNotification('Test', {
-    body: 'This is a test notification',
-    icon: '/icon-192x192.png'
-  })
-}
-```
-
-### Production
-For production push notifications, you'll need:
-1. **VAPID Keys** - For push service authentication
-2. **Push Service** - Firebase, OneSignal, or custom server
-3. **Subscription Management** - Store user subscriptions
-
-## 🛠️ Available Scripts
+### Available Scripts
 
 - `npm run dev` - Start development server
 - `npm run build` - Build for production
 - `npm run start` - Start production server
 - `npm run lint` - Run ESLint
-- `npm run build:analyze` - Analyze bundle size
 
-## 🔍 Browser Support
+### Code Style
 
-This PWA template supports:
-- ✅ Chrome 90+
-- ✅ Firefox 88+
-- ✅ Safari 14+
-- ✅ Edge 90+
-- ✅ Mobile browsers with PWA support
+- TypeScript for type safety
+- React functional components with hooks
+- Tailwind CSS for styling
+- ESLint for code quality
 
-## 📋 PWA Checklist
+## Troubleshooting
 
-This template includes:
-- ✅ **Web App Manifest** - App metadata and installation
-- ✅ **Service Worker** - Offline functionality and caching
-- ✅ **HTTPS Ready** - Secure context for PWA features
-- ✅ **Responsive Design** - Works on all screen sizes
-- ✅ **Fast Loading** - Optimized performance
-- ✅ **App Shell** - Instant loading architecture
-- ✅ **Push Notifications** - User engagement
-- ✅ **Offline Fallback** - Graceful offline experience
+### Environment Variable Issues
 
-## 🤝 Contributing
+If you see "Missing Supabase environment variables" error:
+1. Make sure `.env.local` exists and has the correct variables
+2. Restart the development server after adding variables
+3. Check that variable names start with `NEXT_PUBLIC_`
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+### Supabase Connection Issues
 
-## 📄 License
+1. Verify your Supabase URL and anon key are correct
+2. Check that Row Level Security policies are enabled
+3. Make sure the `service_records` table exists
+4. Check Supabase project status
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+### Build Errors
 
-## 🙋‍♂️ Support
+1. Clear `.next` folder: `rm -rf .next`
+2. Clear node_modules: `rm -rf node_modules && npm install`
+3. Check for TypeScript errors: `npm run build`
 
-- 📖 **Documentation**: Check this README and inline code comments
-- 🐛 **Issues**: Report bugs and request features via GitHub Issues
-- 💬 **Discussions**: Join the conversation in GitHub Discussions
+## Contributing
 
-## 🌟 Acknowledgments
+This is a project for a WiFi service company. For feature requests or bug reports, please contact the project maintainer.
 
-- [Next.js](https://nextjs.org) - The React framework for production
-- [Tailwind CSS](https://tailwindcss.com) - Utility-first CSS framework
-- [PWA Guidelines](https://web.dev/progressive-web-apps/) - Web.dev PWA documentation
+## License
 
----
+Private - For internal use only
 
-**Built with ❤️ using Next.js 15, TypeScript, and Tailwind CSS**
+## Support
 
-Ready to build your next Progressive Web App? 🚀
+For questions or issues, refer to the project documentation in `plan.md` or contact the development team.

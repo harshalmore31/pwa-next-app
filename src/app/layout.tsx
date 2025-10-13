@@ -19,41 +19,41 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#000000' }
+    { media: '(prefers-color-scheme: light)', color: '#667eea' },
+    { media: '(prefers-color-scheme: dark)', color: '#764ba2' }
   ],
 }
 
 export const metadata: Metadata = {
   title: {
-    default: 'PWA Next App Template',
-    template: '%s | PWA Next App'
+    default: 'WiFi Service Dashboard',
+    template: '%s | WiFi Service Dashboard'
   },
-  description: 'A Progressive Web App template built with Next.js 15',
+  description: 'WiFi Service Employee Record Tracking System - Manage and track field service records efficiently',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'PWA Next App',
+    title: 'WiFi Service Dashboard',
     startupImage: [
       '/icon-192x192.png',
       '/icon-512x512.png',
     ],
   },
   formatDetection: {
-    telephone: false,
+    telephone: true, // Enable phone number detection for customer contacts
   },
   openGraph: {
     type: 'website',
-    siteName: 'PWA Next App Template',
-    title: 'PWA Next App Template',
-    description: 'A Progressive Web App template built with Next.js 15',
+    siteName: 'WiFi Service Dashboard',
+    title: 'WiFi Service Dashboard',
+    description: 'WiFi Service Employee Record Tracking System',
     images: ['/icon-512x512.png'],
   },
   twitter: {
     card: 'summary',
-    title: 'PWA Next App Template',
-    description: 'A Progressive Web App template built with Next.js 15',
+    title: 'WiFi Service Dashboard',
+    description: 'WiFi Service Employee Record Tracking System',
     images: ['/icon-512x512.png'],
   },
   icons: {
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
       {
         rel: 'mask-icon',
         url: '/icon-192x192.svg',
-        color: '#000000',
+        color: '#667eea',
       },
     ],
   },
@@ -80,13 +80,13 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full">
       <head>
-        <meta name="application-name" content="PWA Next App" />
+        <meta name="application-name" content="WiFi Service Dashboard" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="PWA Next App" />
+        <meta name="apple-mobile-web-app-title" content="WiFi Service Dashboard" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
-        <meta name="msapplication-TileColor" content="#000000" />
+        <meta name="msapplication-TileColor" content="#667eea" />
         <meta name="msapplication-tap-highlight" content="no" />
       </head>
       <body
