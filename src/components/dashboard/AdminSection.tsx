@@ -236,7 +236,8 @@ export function AdminSection() {
     }
   }
 
-  const handleEditRecord = async (_recordId: number) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const handleEditRecord = async (recordId: number) => {
     // For now, just show an alert - can be expanded to a modal/form later
     setAlert({
       message: 'Edit functionality will open a modal - coming soon!',
