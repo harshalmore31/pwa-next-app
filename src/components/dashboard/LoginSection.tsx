@@ -37,7 +37,7 @@ export function LoginSection() {
           onChange={(e) => setName(e.target.value)}
           placeholder="Your full name"
           className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg text-base
-                   focus:outline-none focus:border-purple-600 transition-colors"
+                   focus:outline-none focus:border-blue-600 transition-colors"
           required
         />
       </div>
@@ -50,8 +50,8 @@ export function LoginSection() {
         {/* Employee Role Button */}
         <button
           onClick={() => handleLogin('employee')}
-          className="flex-1 p-8 border-3 border-purple-600 bg-white rounded-2xl
-                   hover:bg-purple-600 hover:text-white transition-all duration-300
+          className="flex-1 p-8 border-3 border-blue-600 bg-white rounded-2xl
+                   hover:bg-blue-600 hover:text-white transition-all duration-300
                    transform hover:-translate-y-2 hover:shadow-2xl
                    text-center group"
         >
@@ -67,8 +67,8 @@ export function LoginSection() {
         {/* Admin Role Button */}
         <button
           onClick={() => handleLogin('admin')}
-          className="flex-1 p-8 border-3 border-purple-600 bg-white rounded-2xl
-                   hover:bg-purple-600 hover:text-white transition-all duration-300
+          className="flex-1 p-8 border-3 border-blue-600 bg-white rounded-2xl
+                   hover:bg-blue-600 hover:text-white transition-all duration-300
                    transform hover:-translate-y-2 hover:shadow-2xl
                    text-center group"
         >

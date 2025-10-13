@@ -1,34 +1,52 @@
 'use client'
 
 // ============================================
-// EmployeeSection Component
+// EmployeeSection Component - Enhanced v2
 // ============================================
-// Employee dashboard with Add Record and My Records tabs
+// Employee dashboard with auth integration and cost tracking
 
 import { useState, useEffect } from 'react'
-import { useUser } from '@/context/UserContext'
-import { supabase, handleSupabaseError } from '@/lib/supabase'
+import { useAuth } from '@/context/AuthContext'
+import { supabase, handleSupabaseError, parseCurrency } from '@/lib/supabase'
 import { RecordsTable } from '@/components/shared/RecordsTable'
-import type { ServiceRecord, ServiceRecordFormData, AlertMessage } from '@/types'
+import type { ServiceRecord, ServiceRecordFormData, AlertMessage, ServiceType } from '@/types'
 
 type TabType = 'addRecord' | 'myRecords'
 
+const SERVICE_TYPES: ServiceType[] = [
+  'Installation',
+  'Repair',
+  'Maintenance',
+  'Add WiFi Plan',
+  'Upgrade Plan',
+  'Cancel Service'
+]
+
 export function EmployeeSection() {
-  const { user, logout } = useUser()
+  const { user, signOut } = useAuth()
   const [activeTab, setActiveTab] = useState<TabType>('addRecord')
   const [records, setRecords] = useState<ServiceRecord[]>([])
   const [loading, setLoading] = useState(false)
   const [alert, setAlert] = useState<AlertMessage | null>(null)
 
-  // Form state
+  // Form state with cost_paid
   const [formData, setFormData] = useState<ServiceRecordFormData>({
     customer_name: '',
     customer_phone: '',
     service_type: 'Installation',
-    date: new Date().toISOString().split('T')[0],
+    date: '',
+    cost_paid: '',
     notes: '',
     status: 'Completed',
   })
+
+  // Set default date on client side only (avoid hydration mismatch)
+  useEffect(() => {
+    setFormData(prev => ({
+      ...prev,
+      date: new Date().toISOString().split('T')[0]
+    }))
+  }, [])
 
   // Load employee records when switching to My Records tab
   useEffect(() => {
@@ -48,10 +66,12 @@ export function EmployeeSection() {
   const loadEmployeeRecords = async () => {
     setLoading(true)
     try {
+      if (!user) return
+
       const { data, error } = await supabase
         .from('service_records')
         .select('*')
-        .eq('employee_name', user.name)
+        .eq('employee_id', user.id)
         .order('created_at', { ascending: false })
 
       if (error) throw error
@@ -73,19 +93,45 @@ export function EmployeeSection() {
     setAlert(null)
 
     try {
-      const { error } = await supabase
+      if (!user) {
+        throw new Error('User not authenticated')
+      }
+
+      const costValue = formData.cost_paid ? parseCurrency(formData.cost_paid) : null
+
+      console.log('📝 Attempting to insert record:', {
+        employee_id: user.id,
+        customer_name: formData.customer_name,
+        service_type: formData.service_type,
+        date: formData.date,
+        cost_paid: costValue,
+      })
+
+      const { data, error } = await supabase
         .from('service_records')
         .insert({
-          employee_name: user.name,
+          employee_id: user.id,
           customer_name: formData.customer_name,
           customer_phone: formData.customer_phone,
           service_type: formData.service_type,
           date: formData.date,
+          cost_paid: costValue,
           notes: formData.notes || null,
           status: formData.status,
         })
+        .select()
 
-      if (error) throw error
+      if (error) {
+        console.error('❌ Insert failed:', {
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+        })
+        throw error
+      }
+
+      console.log('✅ Record inserted successfully:', data)
 
       setAlert({
         message: 'Record added successfully!',
@@ -97,7 +143,8 @@ export function EmployeeSection() {
         customer_name: '',
         customer_phone: '',
         service_type: 'Installation',
-        date: new Date().toISOString().split('T')[0],
+        date: new Date().toISOString().split('T')[0], // OK here since it's client-side only
+        cost_paid: '',
         notes: '',
         status: 'Completed',
       })
@@ -123,11 +170,11 @@ export function EmployeeSection() {
     <div>
       {/* Dashboard Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-6 border-b-2 border-gray-200">
-        <div className="text-purple-600 text-xl font-semibold">
-          Welcome, <span className="font-bold">{user.name}</span>
+        <div className="text-blue-600 text-xl font-semibold">
+          Welcome, <span className="font-bold">{user?.profile?.full_name || user?.email}</span>
         </div>
         <button
-          onClick={logout}
+          onClick={() => signOut()}
           className="px-6 py-2 bg-red-500 text-white rounded-lg font-semibold
                    hover:bg-red-600 transition-colors"
         >
@@ -141,8 +188,8 @@ export function EmployeeSection() {
           onClick={() => setActiveTab('addRecord')}
           className={`px-6 py-3 font-semibold text-base transition-all border-b-3
                    ${activeTab === 'addRecord'
-              ? 'text-purple-600 border-purple-600'
-              : 'text-gray-600 border-transparent hover:text-purple-600'
+              ? 'text-blue-600 border-blue-600'
+              : 'text-gray-600 border-transparent hover:text-blue-600'
             }`}
         >
           ➕ Add Record
@@ -151,8 +198,8 @@ export function EmployeeSection() {
           onClick={() => setActiveTab('myRecords')}
           className={`px-6 py-3 font-semibold text-base transition-all border-b-3
                    ${activeTab === 'myRecords'
-              ? 'text-purple-600 border-purple-600'
-              : 'text-gray-600 border-transparent hover:text-purple-600'
+              ? 'text-blue-600 border-blue-600'
+              : 'text-gray-600 border-transparent hover:text-blue-600'
             }`}
         >
           📋 My Records
@@ -170,7 +217,9 @@ export function EmployeeSection() {
             <div
               className={`mb-6 p-4 rounded-lg ${alert.type === 'success'
                   ? 'bg-green-100 text-green-800 border border-green-200'
-                  : 'bg-red-100 text-red-800 border border-red-200'
+                  : alert.type === 'error'
+                    ? 'bg-red-100 text-red-800 border border-red-200'
+                    : 'bg-blue-100 text-blue-800 border border-blue-200'
                 }`}
             >
               {alert.message}
@@ -190,7 +239,7 @@ export function EmployeeSection() {
                   value={formData.customer_name}
                   onChange={handleInputChange}
                   className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg
-                           focus:outline-none focus:border-purple-600"
+                           focus:outline-none focus:border-blue-600"
                   required
                 />
               </div>
@@ -206,7 +255,7 @@ export function EmployeeSection() {
                   value={formData.customer_phone}
                   onChange={handleInputChange}
                   className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg
-                           focus:outline-none focus:border-purple-600"
+                           focus:outline-none focus:border-blue-600"
                   required
                 />
               </div>
@@ -221,12 +270,12 @@ export function EmployeeSection() {
                   value={formData.service_type}
                   onChange={handleInputChange}
                   className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg
-                           focus:outline-none focus:border-purple-600"
+                           focus:outline-none focus:border-blue-600"
                   required
                 >
-                  <option value="Installation">Installation</option>
-                  <option value="Repair">Repair</option>
-                  <option value="Maintenance">Maintenance</option>
+                  {SERVICE_TYPES.map(type => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
                 </select>
               </div>
 
@@ -241,9 +290,26 @@ export function EmployeeSection() {
                   value={formData.date}
                   onChange={handleInputChange}
                   className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg
-                           focus:outline-none focus:border-purple-600"
+                           focus:outline-none focus:border-blue-600"
                   required
                 />
+              </div>
+
+              <div>
+                <label htmlFor="cost_paid" className="block text-gray-700 font-semibold mb-2">
+                  Cost Paid ($)
+                </label>
+                <input
+                  type="text"
+                  id="cost_paid"
+                  name="cost_paid"
+                  value={formData.cost_paid}
+                  onChange={handleInputChange}
+                  placeholder="0.00"
+                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg
+                           focus:outline-none focus:border-blue-600"
+                />
+                <p className="mt-1 text-xs text-gray-500">Optional - Leave blank if not applicable</p>
               </div>
 
               <div>
@@ -256,7 +322,7 @@ export function EmployeeSection() {
                   value={formData.status}
                   onChange={handleInputChange}
                   className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg
-                           focus:outline-none focus:border-purple-600"
+                           focus:outline-none focus:border-blue-600"
                   required
                 >
                   <option value="Completed">Completed</option>
@@ -276,7 +342,7 @@ export function EmployeeSection() {
                 onChange={handleInputChange}
                 rows={4}
                 className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg
-                         focus:outline-none focus:border-purple-600 resize-vertical"
+                         focus:outline-none focus:border-blue-600 resize-vertical"
                 placeholder="Describe the work done, issues found, etc."
               />
             </div>
@@ -284,8 +350,8 @@ export function EmployeeSection() {
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-3 bg-purple-600 text-white rounded-lg font-semibold
-                       hover:bg-purple-700 transition-colors disabled:bg-gray-400
+              className="px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold
+                       hover:bg-blue-700 transition-colors disabled:bg-gray-400
                        disabled:cursor-not-allowed"
             >
               {loading ? 'Saving...' : '💾 Save Record'}
@@ -301,7 +367,7 @@ export function EmployeeSection() {
             My Service Records
           </h2>
           {loading ? (
-            <div className="text-center py-12 text-purple-600">
+            <div className="text-center py-12 text-blue-600">
               Loading your records...
             </div>
           ) : (

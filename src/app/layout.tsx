@@ -19,22 +19,22 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#667eea' },
-    { media: '(prefers-color-scheme: dark)', color: '#764ba2' }
+    { media: '(prefers-color-scheme: light)', color: '#2563eb' },
+    { media: '(prefers-color-scheme: dark)', color: '#1e40af' }
   ],
 }
 
 export const metadata: Metadata = {
   title: {
-    default: 'WiFi Service Dashboard',
-    template: '%s | WiFi Service Dashboard'
+    default: 'SkyNet Wifi Services, Bhusawal',
+    template: '%s | SkyNet Wifi Services'
   },
-  description: 'WiFi Service Employee Record Tracking System - Manage and track field service records efficiently',
+  description: 'SkyNet Wifi Services Bhusawal - Employee Record Tracking System - Manage and track field service records efficiently',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'WiFi Service Dashboard',
+    title: 'SkyNet Wifi Services',
     startupImage: [
       '/icon-192x192.png',
       '/icon-512x512.png',
@@ -45,15 +45,15 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    siteName: 'WiFi Service Dashboard',
-    title: 'WiFi Service Dashboard',
-    description: 'WiFi Service Employee Record Tracking System',
+    siteName: 'SkyNet Wifi Services, Bhusawal',
+    title: 'SkyNet Wifi Services, Bhusawal',
+    description: 'SkyNet Wifi Services Bhusawal - Employee Record Tracking System',
     images: ['/icon-512x512.png'],
   },
   twitter: {
     card: 'summary',
-    title: 'WiFi Service Dashboard',
-    description: 'WiFi Service Employee Record Tracking System',
+    title: 'SkyNet Wifi Services, Bhusawal',
+    description: 'SkyNet Wifi Services Bhusawal - Employee Record Tracking System',
     images: ['/icon-512x512.png'],
   },
   icons: {
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
       {
         rel: 'mask-icon',
         url: '/icon-192x192.svg',
-        color: '#667eea',
+        color: '#2563eb',
       },
     ],
   },
@@ -80,13 +80,13 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full">
       <head>
-        <meta name="application-name" content="WiFi Service Dashboard" />
+        <meta name="application-name" content="SkyNet Wifi Services" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="WiFi Service Dashboard" />
+        <meta name="apple-mobile-web-app-title" content="SkyNet Wifi Services" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
-        <meta name="msapplication-TileColor" content="#667eea" />
+        <meta name="msapplication-TileColor" content="#2563eb" />
         <meta name="msapplication-tap-highlight" content="no" />
       </head>
       <body

@@ -1,15 +1,20 @@
 @import "tailwindcss";
 
 /* ============================================
-   WiFi Service Dashboard - Global Styles
+   SkyNet Wifi Services, Bhusawal - Global Styles
    ============================================ */
 
 :root {
-  /* Purple gradient theme colors */
-  --color-primary: #667eea;
-  --color-secondary: #764ba2;
+  /* 3-color scheme: Black, White, Blue */
+  --color-primary: #2563eb; /* Blue-600 */
+  --color-primary-hover: #1d4ed8; /* Blue-700 */
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-gray-light: #f3f4f6; /* gray-100 for backgrounds */
+  --color-gray-border: #e5e7eb; /* gray-200 for borders */
+  --color-gray-text: #6b7280; /* gray-500 for muted text */
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #000000;
 }
 
 @theme inline {
@@ -42,7 +47,7 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--color-gray-light);
   border-radius: 10px;
 }
 
@@ -52,12 +57,11 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-secondary);
+  background: var(--color-primary-hover);
 }
 
 body {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  background-attachment: fixed;
+  background: var(--color-white);
   color: var(--foreground);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   min-height: 100vh;
