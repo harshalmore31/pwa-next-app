@@ -17,7 +17,11 @@ function DashboardContent() {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
         <div className="bg-white rounded-2xl shadow-lg border-2 border-gray-200 p-12 text-center">
-          <div className="text-blue-600 text-xl font-semibold">Loading...</div>
+          <div className="mb-4">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          </div>
+          <div className="text-blue-600 text-xl font-semibold mb-2">Loading...</div>
+          <div className="text-gray-500 text-sm">Checking authentication status</div>
         </div>
       </div>
     )

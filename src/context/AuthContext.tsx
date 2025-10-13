@@ -62,10 +62,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // Handle signed out state
         if (event === 'SIGNED_OUT') {
-          console.log('👋 User signed out')
+          console.log('👋 User signed out (from auth state listener)')
           setUser(null)
           setSession(null)
           setLoading(false)
+          // Don't redirect here - signOut() function handles it
           return
         }
 
@@ -100,12 +101,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       subscription.unsubscribe()
     }
-  }, [router]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   /**
    * Initialize authentication state
    */
   async function initializeAuth() {
+    // Safety timeout - ensure loading never gets stuck
+    const timeoutId = setTimeout(() => {
+      console.warn('⚠️ Auth initialization timeout - forcing loading to false')
+      setLoading(false)
+    }, 10000) // 10 second max
+
     try {
       console.log('🚀 Initializing auth...')
 
@@ -126,6 +133,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (error) {
           console.error('❌ Error setting session from callback:', error)
+          clearTimeout(timeoutId)
+          setLoading(false)
+          return
         } else if (data.session?.user) {
           console.log('✅ Session set from callback')
           await loadUserWithProfile(data.session.user.id, data.session.user.email || '')
@@ -149,6 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('❌ Error initializing auth:', error)
     } finally {
+      clearTimeout(timeoutId)
       setLoading(false)
     }
   }
@@ -157,7 +168,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * Load user with profile from database
    * Retries if profile is not found (trigger might still be running)
    */
-  async function loadUserWithProfile(userId: string, email: string, retries = 3) {
+  async function loadUserWithProfile(userId: string, email: string, retries = 2) {
+    const startTime = Date.now()
+
     try {
       let profile = await getUserProfile(userId)
 
@@ -165,9 +178,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!profile && retries > 0) {
         console.log(`⏳ Profile not found, retrying... (${retries} attempts left)`)
         await new Promise(resolve => setTimeout(resolve, 1000)) // Wait 1 second
-        profile = await getUserProfile(userId)
-        if (!profile && retries > 1) {
-          return loadUserWithProfile(userId, email, retries - 1)
+
+        // Check if we've exceeded 5 seconds total
+        if (Date.now() - startTime > 5000) {
+          console.warn('⚠️ Profile loading timeout - giving up')
+        } else {
+          profile = await getUserProfile(userId)
+          if (!profile && retries > 1) {
+            return loadUserWithProfile(userId, email, retries - 1)
+          }
         }
       }
 
@@ -182,7 +201,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!profile) {
         console.error('⚠️ User profile could not be loaded')
         console.error('📋 This means the database schema is not set up correctly')
-        console.error('🔧 Run database/schema_v3_fixed.sql in Supabase SQL Editor')
+        console.error('🔧 Run database/schema_final.sql in Supabase SQL Editor')
       } else {
         console.log('✅ Profile loaded:', profile.full_name, `(${profile.role})`)
       }
@@ -230,7 +249,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             full_name: fullName,
           },
           // Redirect to home page after email confirmation
-          emailRedirectTo: `${window.location.origin}`,
+          emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL || window.location.origin,
         },
       })
 
@@ -254,15 +273,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * Sign out
    */
   async function signOut() {
-    try {
-      const { error } = await supabase.auth.signOut()
-      if (error) throw error
+    // Timeout protection - force sign out after 3 seconds
+    const timeoutId = setTimeout(() => {
+      console.warn('⚠️ Sign out timeout - forcing logout')
+      setUser(null)
+      setSession(null)
+      setLoading(false)
+      router.push('/')
+    }, 3000)
 
+    try {
+      console.log('👋 Signing out...')
+      setLoading(true)
+
+      const { error } = await supabase.auth.signOut()
+
+      clearTimeout(timeoutId)
+
+      if (error) {
+        console.error('❌ Sign out error:', error)
+        throw error
+      }
+
+      console.log('✅ Signed out successfully')
+      setUser(null)
+      setSession(null)
+      setLoading(false)
+      router.push('/')
+    } catch (error) {
+      console.error('❌ Error during sign out:', error)
+      clearTimeout(timeoutId)
+      setLoading(false)
+      // Force sign out on client side even if Supabase fails
       setUser(null)
       setSession(null)
       router.push('/')
-    } catch (error) {
-      throw new Error(handleSupabaseError(error))
     }
   }
 
@@ -272,7 +317,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function resetPassword(email: string) {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/reset-password`,
       })
 
       if (error) throw error
