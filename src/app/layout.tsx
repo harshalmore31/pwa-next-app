@@ -19,42 +19,41 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#2563eb' },
-    { media: '(prefers-color-scheme: dark)', color: '#1e40af' }
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#000000' }
   ],
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   title: {
-    default: 'SkyNet Wifi Services, Bhusawal',
-    template: '%s | SkyNet Wifi Services'
+    default: 'PWA Next App Template',
+    template: '%s | PWA Next App'
   },
-  description: 'SkyNet Wifi Services Bhusawal - Employee Record Tracking System - Manage and track field service records efficiently',
+  description: 'A Progressive Web App template built with Next.js 15',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'SkyNet Wifi Services',
+    title: 'PWA Next App',
     startupImage: [
       '/icon-192x192.png',
       '/icon-512x512.png',
     ],
   },
   formatDetection: {
-    telephone: true, // Enable phone number detection for customer contacts
+    telephone: false,
   },
   openGraph: {
     type: 'website',
-    siteName: 'SkyNet Wifi Services, Bhusawal',
-    title: 'SkyNet Wifi Services, Bhusawal',
-    description: 'SkyNet Wifi Services Bhusawal - Employee Record Tracking System',
+    siteName: 'PWA Next App Template',
+    title: 'PWA Next App Template',
+    description: 'A Progressive Web App template built with Next.js 15',
     images: ['/icon-512x512.png'],
   },
   twitter: {
     card: 'summary',
-    title: 'SkyNet Wifi Services, Bhusawal',
-    description: 'SkyNet Wifi Services Bhusawal - Employee Record Tracking System',
+    title: 'PWA Next App Template',
+    description: 'A Progressive Web App template built with Next.js 15',
     images: ['/icon-512x512.png'],
   },
   icons: {
@@ -67,7 +66,7 @@ export const metadata: Metadata = {
       {
         rel: 'mask-icon',
         url: '/icon-192x192.svg',
-        color: '#2563eb',
+        color: '#000000',
       },
     ],
   },
@@ -81,13 +80,13 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full">
       <head>
-        <meta name="application-name" content="SkyNet Wifi Services" />
+        <meta name="application-name" content="PWA Next App" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="SkyNet Wifi Services" />
+        <meta name="apple-mobile-web-app-title" content="PWA Next App" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
-        <meta name="msapplication-TileColor" content="#2563eb" />
+        <meta name="msapplication-TileColor" content="#000000" />
         <meta name="msapplication-tap-highlight" content="no" />
       </head>
       <body
